@@ -146,6 +146,79 @@ main { overflow: hidden; }
 .coupon-card strong { font-size: 24px; }
 .coupon-card span { color: var(--muted); font-size: 13px; }
 
+/* لوحة التحكم الشاملة */
+.admin-panel {
+  max-width: 1180px;
+  margin: 0 auto 70px;
+  padding: 28px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  direction: rtl;
+}
+.admin-panel h2 {
+  margin: 0 0 20px;
+  font-size: 28px;
+}
+#admin-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+#admin-summary p {
+  margin: 0;
+  padding: 16px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: 700;
+}
+#admin-summary span {
+  color: var(--blue);
+  font-size: 18px;
+}
+#addProductForm {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+#addProductForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+#addProductForm input {
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font-family: inherit;
+  padding: 0 12px;
+}
+#addProductForm button[type="submit"] {
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: white;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+#adminStatus {
+  margin-top: 12px;
+  font-weight: 700;
+  color: #1e7e46;
+}
+
 .drawer {
   position: fixed; z-index: 20; top: 0; left: 0; height: 100vh; width: min(420px, 92vw);
   background: white; transform: translateX(-102%); transition: transform .25s;
@@ -171,6 +244,8 @@ footer span { color: #bbc7d5; }
   .hero { margin: 0 16px 30px; padding: 50px 32px; grid-template-columns: 1fr 0.8fr; }
   .product-grid { grid-template-columns: repeat(3, 1fr); }
   .filters { grid-template-columns: 1fr 1fr; }
+  #admin-summary { grid-template-columns: repeat(2, 1fr); }
+  #addProductForm { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 650px) {
   .header { height: 72px; padding: 0 16px; }
@@ -191,4 +266,6 @@ footer span { color: #bbc7d5; }
   .product-info { padding: 12px; }
   .product-info h3 { min-height: 72px; }
   .coupon-grid { grid-template-columns: 1fr; }
+  .admin-panel { margin: 0 16px 50px; padding: 18px; }
+  #admin-summary, #addProductForm { grid-template-columns: 1fr; }
 }
