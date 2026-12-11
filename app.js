@@ -313,3 +313,37 @@ if (recordSaleBtn) {
 }
 
 init();
+const addProductForm = document.getElementById("addProductForm");
+if (addProductForm) {
+  addProductForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("prodName").value.trim();
+    const price = Number(document.getElementById("prodPrice").value);
+    const stock = Number(document.getElementById("prodStock").value);
+    const statusEl = document.getElementById("adminStatus");
+
+    if (!name || price <= 0 || stock < 0) return;
+
+    const existing = state.products.find((p) => p.name === name);
+    if (existing) {
+      existing.price = price;
+      existing.stock = stock;
+    } else {
+      state.products.push({
+        id: Date.now(),
+        name,
+        price,
+        stock
+      });
+    }
+
+    if (typeof saveState === "function") saveState();
+    if (typeof renderProducts === "function") renderProducts();
+
+    addProductForm.reset();
+    if (statusEl) {
+      statusEl.textContent = "تم حفظ المنتج وتحديث المخزون بنجاح!";
+      setTimeout(() => (statusEl.textContent = ""), 3000);
+    }
+  });
+}
