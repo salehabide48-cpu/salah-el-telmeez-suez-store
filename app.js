@@ -162,8 +162,8 @@ async function fetchJsonSafe(url, fallback) {
 
 async function init() {
   const [products, coupons] = await Promise.all([
-    fetchJsonSafe("data/products.json", []),
-    fetchJsonSafe("data/coupons.json", [])
+    fetchJsonSafe("products.json", []),
+    fetchJsonSafe((coupons.json", [])
   ]);
 
   state.products = Array.isArray(products) ? products : [];
