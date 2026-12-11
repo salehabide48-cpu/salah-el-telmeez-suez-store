@@ -1,3 +1,5 @@
+const STORAGE_KEY = "selah_store_state_v1";
+
 const state = {
   products: [],
   coupons: [],
@@ -18,6 +20,33 @@ const gradeFilter = document.querySelector("#gradeFilter");
 const cartDrawer = document.querySelector("#cartDrawer");
 const backdrop = document.querySelector("#backdrop");
 
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      products: state.products,
+      coupons: state.coupons,
+      cart: state.cart,
+      warehouses: state.warehouses,
+      target: state.target,
+      sales: state.sales,
+      cashDrawer: state.cashDrawer,
+      profitMargin: state.profitMargin
+    }));
+  } catch (err) {
+    console.warn("تعذر حفظ البيانات محلياً:", err);
+  }
+}
+
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
 function formatPrice(value) {
   const num = Number(value) || 0;
   return `${num.toFixed(2).replace(".00", "")} ج.م`;
@@ -25,6 +54,10 @@ function formatPrice(value) {
 
 function populateSelect(select, values) {
   if (!select) return;
+  const firstOption = select.querySelector("option");
+  select.innerHTML = "";
+  if (firstOption) select.append(firstOption);
+
   const sorted = [...values].sort((a, b) => String(a).localeCompare(String(b), "ar"));
   sorted.forEach(value => {
     const option = document.createElement("option");
@@ -38,6 +71,14 @@ function unique(values) {
   return [...new Set(values.filter(Boolean))];
 }
 
+function getItemPrice(product) {
+  return Number(product.customerPrice ?? product.price ?? 0) || 0;
+}
+
+function getItemCost(product) {
+  return Number(product.costPrice ?? product.cost ?? 0) || 0;
+}
+
 function renderProducts() {
   if (!productGrid) return;
   const query = (searchInput?.value || "").trim().toLowerCase();
@@ -49,7 +90,7 @@ function renderProducts() {
     (!query || `${product.name ?? ""} ${product.subject ?? ""}`.toLowerCase().includes(query)) &&
     (!stage || product.stage === stage) &&
     (!subject || product.subject === subject) &&
-    (!grade || product.grade === grade)
+    (!grade || String(product.grade) === String(grade))
   );
 
   const resultCountEl = document.querySelector("#resultCount");
@@ -59,6 +100,7 @@ function renderProducts() {
 
   productGrid.innerHTML = filtered.map(product => {
     const stock = Number(product.stock) || 0;
+    const price = getItemPrice(product);
     return `
       <article class="product-card">
         <div class="product-cover">
@@ -68,8 +110,8 @@ function renderProducts() {
           <span class="product-tags">${product.stage ?? ""} · الصف ${product.grade ?? ""}</span>
           <h3>${product.name ?? ""}</h3>
           <div class="price-row">
-            <strong>${formatPrice(product.customerPrice)}</strong>
-            <del>${formatPrice(product.originalPrice)}</del>
+            <strong>${formatPrice(price)}</strong>
+            ${product.originalPrice ? `<del>${formatPrice(product.originalPrice)}</del>` : ""}
           </div>
           <button class="add-button" data-id="${product.id}" ${stock === 0 ? "disabled" : ""}>
             ${stock === 0 ? "غير متوفر" : "أضف للسلة"}
@@ -94,26 +136,42 @@ function renderCoupons() {
 }
 
 function addToCart(id) {
-  const product = state.products.find(item => item.id === id);
+  const product = state.products.find(item => Number(item.id) === Number(id));
   if (!product || (Number(product.stock) || 0) === 0) return;
-  const existing = state.cart.find(item => item.id === id);
+
+  const existing = state.cart.find(item => Number(item.id) === Number(id));
+  const currentQtyInCart = existing ? Number(existing.quantity) || 0 : 0;
+
+  if (currentQtyInCart + 1 > (Number(product.stock) || 0)) {
+    alert("الكمية المطلوبة أكبر من المتاح في المخزون.");
+    return;
+  }
+
   if (existing) {
     existing.quantity += 1;
   } else {
-    state.cart.push({ ...product, quantity: 1 });
+    state.cart.push({
+      ...product,
+      customerPrice: getItemPrice(product),
+      costPrice: getItemCost(product),
+      quantity: 1
+    });
   }
+
+  saveState();
   renderCart();
 }
 
 function removeFromCart(id) {
-  state.cart = state.cart.filter(item => item.id !== id);
+  state.cart = state.cart.filter(item => Number(item.id) !== Number(id));
+  saveState();
   renderCart();
 }
 
 function renderCart() {
   const count = state.cart.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
   const total = state.cart.reduce(
-    (sum, item) => sum + (Number(item.customerPrice) || 0) * (Number(item.quantity) || 0),
+    (sum, item) => sum + getItemPrice(item) * (Number(item.quantity) || 0),
     0
   );
 
@@ -129,7 +187,7 @@ function renderCart() {
           <div class="cart-item">
             <div>
               <strong>${item.name ?? ""}</strong><br>
-              <span>${item.quantity} × ${formatPrice(item.customerPrice)}</span>
+              <span>${item.quantity} × ${formatPrice(getItemPrice(item))}</span>
             </div>
             <button type="button" data-remove="${item.id}" aria-label="حذف">حذف</button>
           </div>
@@ -160,55 +218,6 @@ async function fetchJsonSafe(url, fallback) {
   }
 }
 
-async function init() {
-  const [products, coupons] = await Promise.all([
-    fetchJsonSafe("products.json", []),
-    fetchJsonSafe((coupons.json", [])
-  ]);
-
-  state.products = Array.isArray(products) ? products : [];
-  state.coupons = Array.isArray(coupons) ? coupons : [];
-
-  populateSelect(stageFilter, unique(state.products.map(item => item.stage)));
-  populateSelect(subjectFilter, unique(state.products.map(item => item.subject)));
-  populateSelect(gradeFilter, unique(state.products.map(item => item.grade)));
-
-  renderProducts();
-  renderCoupons();
-  renderCart();
-  renderAdminFinancials();
-}
-
-[searchInput, stageFilter, subjectFilter, gradeFilter].forEach(control => {
-  if (!control) return;
-  control.addEventListener(control.type === "search" ? "input" : "change", renderProducts);
-});
-
-productGrid?.addEventListener("click", event => {
-  const button = event.target.closest("[data-id]");
-  if (button) addToCart(Number(button.dataset.id));
-});
-
-document.querySelector("#cartItems")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-remove]");
-  if (button) removeFromCart(Number(button.dataset.remove));
-});
-
-document.querySelector("#cartButton")?.addEventListener("click", openCart);
-document.querySelector("#closeCart")?.addEventListener("click", closeCart);
-backdrop?.addEventListener("click", closeCart);
-
-document.querySelector("#checkoutButton")?.addEventListener("click", () => {
-  if (!state.cart.length) return;
-  const lines = state.cart.map(item => `- ${item.name} × ${item.quantity}`);
-  const total = state.cart.reduce(
-    (sum, item) => sum + (Number(item.customerPrice) || 0) * (Number(item.quantity) || 0),
-    0
-  );
-  const message = `طلب من متجر سلاح التلميذ:%0A${lines.join("%0A")}%0Aالإجمالي: ${formatPrice(total)}`;
-  window.open(`https://wa.me/?text=${message}`, "_blank");
-});
-
 // 1. إدارة المخازن
 function addWarehouse(name, location) {
   state.warehouses.push({
@@ -217,11 +226,13 @@ function addWarehouse(name, location) {
     location,
     stock: []
   });
+  saveState();
 }
 
 // 2. تحديد التارجت وتسجيل المبيعات
 function setTarget(amount) {
-  state.target = Number(amount) || 0;
+  state.target = Math.max(0, Number(amount) || 0);
+  saveState();
 }
 
 function recordSale(itemName = "بيع مباشر", quantity = 1, salePrice = 0, costPrice = 0) {
@@ -243,6 +254,7 @@ function recordSale(itemName = "بيع مباشر", quantity = 1, salePrice = 0,
   });
 
   updateFinancials();
+  saveState();
 }
 
 // 3. حساب فلوس الدرج وهامش الربح
@@ -275,24 +287,49 @@ const salesTotalDisplay = document.getElementById("salesTotalDisplay");
 const cashDrawerDisplay = document.getElementById("cashDrawerDisplay");
 const profitMarginDisplay = document.getElementById("profitMarginDisplay");
 
-function renderAdminFinancials() {
-  if (targetDisplay) targetDisplay.textContent = state.target ?? 0;
+const adminTargetDisplay = document.getElementById("adminTargetDisplay");
+const adminAchievedDisplay = document.getElementById("adminAchievedDisplay");
+const adminRemainingDisplay = document.getElementById("adminRemainingDisplay");
+const adminStockDisplay = document.getElementById("adminStockDisplay");
+const adminPriceDiffDisplay = document.getElementById("adminPriceDiffDisplay");
+const adminProfitMarginDisplay = document.getElementById("adminProfitMarginDisplay");
 
+function renderAdminFinancials() {
+  updateFinancials();
+
+  const targetVal = Number(state.target) || 0;
+  const achievedQty = Array.isArray(state.sales)
+    ? state.sales.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+    : 0;
+  const remainingQty = Math.max(0, targetVal - achievedQty);
+  const totalStock = Array.isArray(state.products)
+    ? state.products.reduce((sum, item) => sum + (Number(item.stock) || 0), 0)
+    : 0;
   const totalSales = Array.isArray(state.sales)
     ? state.sales.reduce((sum, item) => sum + (Number(item.totalSale) || 0), 0)
     : 0;
+  const totalCost = Array.isArray(state.sales)
+    ? state.sales.reduce((sum, item) => sum + (Number(item.totalCost) || 0), 0)
+    : 0;
+  const netProfit = totalSales - totalCost;
+  const marginValue = Number(state.profitMargin) || 0;
 
+  if (targetDisplay) targetDisplay.textContent = targetVal;
   if (salesTotalDisplay) salesTotalDisplay.textContent = totalSales;
   if (cashDrawerDisplay) cashDrawerDisplay.textContent = state.cashDrawer ?? 0;
-
-  const marginValue = Number(state.profitMargin) || 0;
   if (profitMarginDisplay) profitMarginDisplay.textContent = `${marginValue}%`;
+
+  if (adminTargetDisplay) adminTargetDisplay.textContent = targetVal;
+  if (adminAchievedDisplay) adminAchievedDisplay.textContent = achievedQty;
+  if (adminRemainingDisplay) adminRemainingDisplay.textContent = remainingQty;
+  if (adminStockDisplay) adminStockDisplay.textContent = totalStock;
+  if (adminPriceDiffDisplay) adminPriceDiffDisplay.textContent = netProfit.toFixed(2).replace(".00", "");
+  if (adminProfitMarginDisplay) adminProfitMarginDisplay.textContent = `${marginValue}%`;
 }
 
 if (setTargetBtn) {
   setTargetBtn.addEventListener("click", () => {
     setTarget(targetInput?.value);
-    updateFinancials();
     renderAdminFinancials();
   });
 }
@@ -312,33 +349,38 @@ if (recordSaleBtn) {
   });
 }
 
-init();
 const addProductForm = document.getElementById("addProductForm");
 if (addProductForm) {
   addProductForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    const name = document.getElementById("prodName").value.trim();
-    const price = Number(document.getElementById("prodPrice").value);
-    const stock = Number(document.getElementById("prodStock").value);
+    const name = document.getElementById("prodName")?.value.trim() || "";
+    const cost = Number(document.getElementById("prodCost")?.value) || 0;
+    const price = Number(document.getElementById("prodPrice")?.value) || 0;
+    const stock = Number(document.getElementById("prodStock")?.value);
     const statusEl = document.getElementById("adminStatus");
 
-    if (!name || price <= 0 || stock < 0) return;
+    if (!name || price <= 0 || Number.isNaN(stock) || stock < 0) return;
 
     const existing = state.products.find((p) => p.name === name);
     if (existing) {
+      existing.customerPrice = price;
       existing.price = price;
+      existing.costPrice = cost;
       existing.stock = stock;
     } else {
       state.products.push({
         id: Date.now(),
         name,
+        customerPrice: price,
         price,
+        costPrice: cost,
         stock
       });
     }
 
-    if (typeof saveState === "function") saveState();
-    if (typeof renderProducts === "function") renderProducts();
+    saveState();
+    renderProducts();
+    renderAdminFinancials();
 
     addProductForm.reset();
     if (statusEl) {
@@ -347,32 +389,74 @@ if (addProductForm) {
     }
   });
 }
-<section id="admin-panel" class="admin-panel">
-  <h2>لوحة التحكم الشاملة</h2>
-  
-  <div id="admin-summary">
-    <p>التارجت المستهدف: <span id="adminTargetDisplay">0</span></p>
-    <p>الكمية المحققة (المبيعات): <span id="adminAchievedDisplay">0</span></p>
-    <p>الكمية المتبقية للتارجت: <span id="adminRemainingDisplay">0</span></p>
-    <p>إجمالي المخزون المتاح: <span id="adminStockDisplay">0</span></p>
-    <p>فرق السعر (صافي الربح): <span id="adminPriceDiffDisplay">0</span> ج.م</p>
-    <p>هامش الربح: <span id="adminProfitMarginDisplay">0%</span></p>
-  </div>
 
-  <form id="addProductForm">
-    <label for="prodName">اسم المنتج</label>
-    <input type="text" id="prodName" required />
+[searchInput, stageFilter, subjectFilter, gradeFilter].forEach(control => {
+  if (!control) return;
+  control.addEventListener(control.type === "search" ? "input" : "change", renderProducts);
+});
 
-    <label for="prodCost">سعر التكلفة</label>
-    <input type="number" id="prodCost" step="0.01" required />
+productGrid?.addEventListener("click", event => {
+  const button = event.target.closest("[data-id]");
+  if (button) addToCart(Number(button.dataset.id));
+});
 
-    <label for="prodPrice">سعر البيع</label>
-    <input type="number" id="prodPrice" step="0.01" required />
+document.querySelector("#cartItems")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-remove]");
+  if (button) removeFromCart(Number(button.dataset.remove));
+});
 
-    <label for="prodStock">الكمية (المخزون)</label>
-    <input type="number" id="prodStock" required />
+document.querySelector("#cartButton")?.addEventListener("click", openCart);
+document.querySelector("#closeCart")?.addEventListener("click", closeCart);
+backdrop?.addEventListener("click", closeCart);
 
-    <button type="submit">إضافة / تحديث</button>
-  </form>
-  <div id="adminStatus"></div>
-</section>
+document.querySelector("#checkoutButton")?.addEventListener("click", () => {
+  if (!state.cart.length) return;
+  const lines = state.cart.map(item => `- ${item.name} × ${item.quantity}`);
+  const total = state.cart.reduce(
+    (sum, item) => sum + getItemPrice(item) * (Number(item.quantity) || 0),
+    0
+  );
+  const message = `طلب من متجر سلاح التلميذ:%0A${lines.join("%0A")}%0Aالإجمالي: ${formatPrice(total)}`;
+  window.open(`https://wa.me/?text=${message}`, "_blank");
+});
+
+async function init() {
+  const saved = loadSavedState();
+  const [products, coupons] = await Promise.all([
+    fetchJsonSafe("products.json", []),
+    fetchJsonSafe("coupons.json", [])
+  ]);
+
+  if (saved && Array.isArray(saved.products) && saved.products.length > 0) {
+    state.products = saved.products;
+  } else {
+    state.products = Array.isArray(products) ? products : [];
+  }
+
+  if (saved && Array.isArray(saved.coupons) && saved.coupons.length > 0) {
+    state.coupons = saved.coupons;
+  } else {
+    state.coupons = Array.isArray(coupons) ? coupons : [];
+  }
+
+  if (saved) {
+    state.cart = Array.isArray(saved.cart) ? saved.cart : [];
+    state.warehouses = Array.isArray(saved.warehouses) ? saved.warehouses : [];
+    state.target = Number(saved.target) || 0;
+    state.sales = Array.isArray(saved.sales) ? saved.sales : [];
+    state.cashDrawer = Number(saved.cashDrawer) || 0;
+    state.profitMargin = Number(saved.profitMargin) || 0;
+  }
+
+  populateSelect(stageFilter, unique(state.products.map(item => item.stage)));
+  populateSelect(subjectFilter, unique(state.products.map(item => item.subject)));
+  populateSelect(gradeFilter, unique(state.products.map(item => item.grade)));
+
+  renderProducts();
+  renderCoupons();
+  renderCart();
+  renderAdminFinancials();
+  saveState();
+}
+
+init();
