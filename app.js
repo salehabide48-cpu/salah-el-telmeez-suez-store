@@ -263,3 +263,5 @@ if (recordSaleBtn) {
 }
 
 renderAdminFinancials();
+init();
+
