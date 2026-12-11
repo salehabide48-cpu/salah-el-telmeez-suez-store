@@ -652,7 +652,16 @@
       localStorage.setItem('selah_target', targetQty);
       localStorage.setItem('selah_sold', soldQty);
     }
-
+function openAdmin() {
+  const pass = prompt("أدخل كلمة مرور الإدارة");
+  if (pass === "1234") {
+    document.getElementById('adminPanel').style.display = "block";
+    document.getElementById('targetInput').focus();
+  } else if (pass !== null) {
+    alert("كلمة المرور غير صحيحة");
+  }
+}
+    
     // Admin Access Control
     function openAdmin() {
       const pass = prompt("أدخل كلمة مرور الإدارة:");
