@@ -1,5 +1,7 @@
-const state = { products: [], coupons: [], cart: [] };
+const state = { products: [], coupons: [], cart: [], warehouses: [], target: "", sales: [], cashDrawer: 0, profitMargin: 0 };
 
+warehouses: [], target: "",
+  
 const productGrid = document.querySelector("#productGrid");
 const couponGrid = document.querySelector("#couponGrid");
 const searchInput = document.querySelector("#searchInput");
@@ -148,3 +150,65 @@ document.querySelector("#checkoutButton").addEventListener("click", () => {
 });
 
 init();
+// 1. إدارة المخازن
+function addWarehouse(name, location) {
+  state.warehouses.push({
+    id: Date.now(),
+    name: name,
+    location: location,
+    stock: []
+  });
+}
+// 2. تحديد التارجت وتسجيل المبيعات
+function setTarget(amount) {
+  state.target = Number(amount);
+}
+
+function recordSale(itemName, quantity, salePrice, costPrice) {
+  const totalSale = quantity * salePrice;
+  const totalCost = quantity * costPrice;
+  
+  state.sales.push({
+    id: Date.now(),
+    item: itemName,
+    quantity: quantity,
+    totalSale: totalSale,
+    totalCost: totalCost,
+    date: new Date().toISOString()
+  });
+
+  updateFinancials();
+}
+// 2. تحديد التارجت وتسجيل المبيعات
+function setTarget(amount) {
+  state.target = Number(amount);
+}
+
+function recordSale(itemName, quantity, salePrice, costPrice) {
+  const totalSale = quantity * salePrice;
+  const totalCost = quantity * costPrice;
+  
+  state.sales.push({
+    id: Date.now(),
+    item: itemName,
+    quantity: quantity,
+    totalSale: totalSale,
+    totalCost: totalCost,
+    date: new Date().toISOString()
+  });
+
+  updateFinancials();
+}
+// 3. حساب فلوس الدرج وهامش الربح
+function updateFinancials() {
+  let totalRevenue = 0;
+  let totalProfit = 0;
+
+  state.sales.forEach(sale => {
+    totalRevenue += sale.totalSale;
+    totalProfit += (sale.totalSale - sale.totalCost);
+  });
+
+  state.cashDrawer = totalRevenue;
+  state.profitMargin = totalRevenue > 0 ? Number(((totalProfit / totalRevenue) * 100).toFixed(2)) : 0;
+}
