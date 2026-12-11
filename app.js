@@ -462,3 +462,41 @@ async function init() {
 }
 
 init();
+// لو عندك مودال أو قسم لإدارة المتجر في index.html (مثلاً id="adminModal" أو id="adminPanel")
+// وزر إدارة المتجر (مثلاً id="openAdminBtn")
+function openAdmin() {
+  const password = prompt("أدخل كلمة المرور لإدارة المتجر:");
+  if (password === null) return;
+
+  // غيّر "1234" بالباسوورد اللي عايزه
+  if (password !== "1234") {
+    alert("كلمة المرور غير صحيحة");
+    return;
+  }
+
+  const adminModal =
+    document.getElementById("adminModal") ||
+    document.getElementById("adminPanel") ||
+    document.querySelector(".admin-modal, .admin-panel");
+
+  if (adminModal) {
+    adminModal.classList.remove("hidden", "d-none");
+    adminModal.classList.add("open", "active", "show");
+    adminModal.style.display = "block";
+    adminModal.setAttribute("aria-hidden", "false");
+  } else {
+    alert("تم التحقق من كلمة المرور، لكن عنصر لوحة الإدارة غير موجود في الصفحة.");
+  }
+
+  if (typeof renderAdminFinancials === "function") {
+    renderAdminFinancials();
+  }
+}
+
+// ربط الزرار تلقائياً لو له id="openAdminBtn"
+document.addEventListener("DOMContentLoaded", () => {
+  const adminBtn = document.getElementById("openAdminBtn");
+  if (adminBtn) {
+    adminBtn.addEventListener("click", openAdmin);
+  }
+});
