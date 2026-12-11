@@ -1,29 +1,140 @@
-<section id="admin-panel" class="admin-panel">
-  <h2>لوحة التحكم الشاملة</h2>
+<!DOCTYPE<html lang="ar"dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="متجر سلاح التلميذ - السويس" />
+  <title>سلاح التلميذ | سوبر ستور</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='10' width='44' height='44' rx='6' fill='%23183153'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' fill='white'%3En%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="#" class="brand" aria-label="الرئيسية">
+      <span class="brand-mark">س</span>
+      <span><strong>سلاح التلميذ</strong><small>سوبر ستور</small></span>
+    </a>
+    <nav class="nav">
+      <a href="#products">المنتجات</a>
+      <a href="#coupons">الكوبونات</a>
+    </nav>
+    <button id="cartButton" class="cart-button" aria-label="السلة">
+      <b id="cartCount">0</b>
+      <span>السلة</span>
+    </button>
+  </header>
 
-  <div id="admin-summary">
-    <p>التارجت المستهدف: <span id="adminTargetDisplay">0</span></p>
-    <p>الكمية المحققة (المبيعات): <span id="adminAchievedDisplay">0</span></p>
-    <p>الكمية المتبقية للتارجت: <span id="adminRemainingDisplay">0</span></p>
-    <p>إجمالي المخزون المتاح: <span id="adminStockDisplay">0</span></p>
-    <p>فرق السعر (صافي الربح): <span id="adminPriceDiffDisplay">0</span> ج.م</p>
-    <p>هامش الربح: <span id="adminProfitMarginDisplay">0%</span></p>
-  </div>
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">كل كتبك المدرسية في مكان واحد</p>
+        <h1>تعليم أقوى <em>لكل مرحلة</em></h1>
+        <p class="hero-copy">اختيارات مخصصة للمرحلة الابتدائية والإعدادية، بأفضل الأسعار ومخزون متجدد.</p>
+        <a href="#products" class="primary-button">تصفح الكتب</a>
+      </div>
+      <div class="hero-art">
+        <div class="book book-one">عربي</div>
+        <div class="book book-two">رياضيات</div>
+        <div class="book book-three">علوم</div>
+        <div class="hero-badge"><strong>خصم</strong><span>21.5%</span></div>
+      </div>
+    </section>
 
-  <form id="addProductForm">
-    <label for="prodName">اسم المنتج</label>
-    <input type="text" id="prodName" required />
+    <section class="benefits">
+      <article>
+        <strong>توصيل سريع</strong>
+        <span>داخل محافظة السويس</span>
+      </article>
+      <article>
+        <strong>أسعار مميزة</strong>
+        <span>خصومات موثوقة</span>
+      </article>
+      <article>
+        <strong>مخزون متوفر</strong>
+        <span>للكميات المدرسية</span>
+      </article>
+    </section>
 
-    <label for="prodCost">سعر التكلفة</label>
-    <input type="number" id="prodCost" step="0.01" required />
+    <section id="products" class="catalog">
+      <div class="section-heading">
+        <h2>الكتب المتاحة</h2>
+        <span id="resultCount" class="result-count">0 كتاب</span>
+      </div>
+      <div class="filters">
+        <label>
+          ابحث عن كتاب
+          <input type="search" id="searchInput" placeholder="اسم الكتاب أو المادة..." />
+        </label>
+        <label>
+          المرحلة
+          <select id="stageFilter">
+            <option value="">الكل</option>
+          </select>
+        </label>
+        <label>
+          المادة
+          <select id="subjectFilter">
+            <option value="">الكل</option>
+          </select>
+        </label>
+        <label>
+          الصف
+          <select id="gradeFilter">
+            <option value="">الكل</option>
+          </select>
+        </label>
+      </div>
+      <div id="productGrid" class="product-grid"></div>
+    </section>
 
-    <label for="prodPrice">سعر البيع</label>
-    <input type="number" id="prodPrice" step="0.01" required />
+    <section id="coupons" class="coupons">
+      <h2>الكوبونات المتاحة</h2>
+      <div id="couponGrid" class="coupon-grid"></div>
+    </section>
 
-    <label for="prodStock">الكمية (المخزون)</label>
-    <input type="number" id="prodStock" required />
+    <section id="admin-panel" class="admin-panel">
+      <h2>لوحة التحكم الشاملة</h2>
+      <div id="admin-summary">
+        <p>التارجت المستهدف: <span id="adminTargetDisplay">0</span></p>
+        <p>الكمية المحققة (المبيعات): <span id="adminAchievedDisplay">0</span></p>
+        <p>الكمية المتبقية للتارجت: <span id="adminRemainingDisplay">0</span></p>
+        <p>إجمالي المخزون المتاح: <span id="adminStockDisplay">0</span></p>
+        <p>فرق السعر (صافي الربح): <span id="adminPriceDiffDisplay">0</span> ج.م</p>
+        <p>هامش الربح: <span id="adminProfitMarginDisplay">0%</span></p>
+      </div>
 
-    <button type="submit">إضافة / تحديث</button>
-  </form>
-  <div id="adminStatus"></div>
-</section>
+      <form id="addProductForm">
+        <label for="prodName">اسم المنتج</label>
+        <input type="text" id="prodName" required />
+        <label for="prodCost">سعر التكلفة</label>
+        <input type="number" id="prodCost" step="0.01" required />
+        <label for="prodPrice">سعر البيع</label>
+        <input type="number" id="prodPrice" step="0.01" required />
+        <label for="prodStock">الكمية (المخزون)</label>
+        <input type="number" id="prodStock" required />
+        <button type="submit">إضافة / تحديث</button>
+      </form>
+      <div id="adminStatus"></div>
+    </section>
+  </main>
+
+  <aside id="cartDrawer" class="drawer" aria-hidden="true" aria-labelledby="cartHeader">
+    <div class="drawer-header">
+      <h2 id="cartHeader">سلة التسوق</h2>
+      <button id="closeCart" aria-label="إغلاق السلة">×</button>
+    </div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-footer">
+      <div><strong>الإجمالي</strong> <span id="cartTotal">0 ج.م</span></div>
+      <button id="checkoutButton" class="checkout-button">إتمام الطلب عبر واتساب</button>
+    </div>
+  </aside>
+  <div id="backdrop" class="backdrop"></div>
+
+  <footer>
+    <strong>سلاح التلميذ سوبر ستور</strong>
+    <span>كتب مدرسية ولوازم تعليمية</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
