@@ -454,6 +454,8 @@ async function init() {
 
   renderProducts();
   renderCoupons();
+  renderProducts();
+  
   renderCart();
   renderAdminFinancials();
   saveState();
