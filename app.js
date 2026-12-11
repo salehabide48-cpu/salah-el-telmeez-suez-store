@@ -115,7 +115,7 @@ function closeCart() {
 async function init() {
   const [products, coupons] = await Promise.all([
     fetch("data/products.json").then(response => response.json()),
-    fetch("data/coupons.json").then(response => response.json())
+        fetch("data/coupons.json").then((response) => response.json())
   ]);
   state.products = products;
   state.coupons = coupons;
