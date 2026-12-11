@@ -1,6 +1,6 @@
 const state = { products: [], coupons: [], cart: [], warehouses: [], target: "", sales: [], cashDrawer: 0, profitMargin: 0 };
 
-warehouses: [], target: "",
+warehouses: [], target:0,
   
 const productGrid = document.querySelector("#productGrid");
 const couponGrid = document.querySelector("#couponGrid");
@@ -114,8 +114,7 @@ function closeCart() {
 
 async function init() {
   const [products, coupons] = await Promise.all([
-    fetch("data/products.json").then(response => response.json()),
-        fetch("data/coupons.json").then((response) => response.json())
+    fetch("data/products.json").then(response => response.json())
   ]);
   state.products = products;
   state.coupons = coupons;
