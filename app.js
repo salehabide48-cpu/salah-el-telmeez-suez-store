@@ -492,11 +492,14 @@ function openAdmin() {
     renderAdminFinancials();
   }
 }
-
-// ربط الزرار تلقائياً لو له id="openAdminBtn"
 document.addEventListener("DOMContentLoaded", () => {
-  const adminBtn = document.getElementById("openAdminBtn");
-  if (adminBtn) {
-    adminBtn.addEventListener("click", openAdmin);
-  }
+  document.querySelectorAll(".admin-trigger").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (typeof openAdmin === "function") {
+        openAdmin();
+      }
+    });
+  });
 });
+
