@@ -131,7 +131,24 @@
 </section>
  -->
 </section>
-  
+
+    <section id="admin-panel" class="admin-panel">
+  <h2>لوحة التحكم</h2>
+  <form id="addProductForm">
+    <label for="prodName">اسم المنتج</label>
+    <input type="text" id="prodName" required />
+
+    <label for="prodPrice">السعر</label>
+    <input type="number" id="prodPrice" step="0.01" required />
+
+    <label for="prodStock">المخزون</label>
+    <input type="number" id="prodStock" required />
+
+    <button type="submit">إضافة / تحديث</button>
+  </form>
+  <div id="adminStatus"></div>
+    </section>
+    
     
     <footer>
       <strong>سلاح التلميذ سوبر ستور</strong>
