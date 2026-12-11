@@ -347,3 +347,32 @@ if (addProductForm) {
     }
   });
 }
+<section id="admin-panel" class="admin-panel">
+  <h2>لوحة التحكم الشاملة</h2>
+  
+  <div id="admin-summary">
+    <p>التارجت المستهدف: <span id="adminTargetDisplay">0</span></p>
+    <p>الكمية المحققة (المبيعات): <span id="adminAchievedDisplay">0</span></p>
+    <p>الكمية المتبقية للتارجت: <span id="adminRemainingDisplay">0</span></p>
+    <p>إجمالي المخزون المتاح: <span id="adminStockDisplay">0</span></p>
+    <p>فرق السعر (صافي الربح): <span id="adminPriceDiffDisplay">0</span> ج.م</p>
+    <p>هامش الربح: <span id="adminProfitMarginDisplay">0%</span></p>
+  </div>
+
+  <form id="addProductForm">
+    <label for="prodName">اسم المنتج</label>
+    <input type="text" id="prodName" required />
+
+    <label for="prodCost">سعر التكلفة</label>
+    <input type="number" id="prodCost" step="0.01" required />
+
+    <label for="prodPrice">سعر البيع</label>
+    <input type="number" id="prodPrice" step="0.01" required />
+
+    <label for="prodStock">الكمية (المخزون)</label>
+    <input type="number" id="prodStock" required />
+
+    <button type="submit">إضافة / تحديث</button>
+  </form>
+  <div id="adminStatus"></div>
+</section>
