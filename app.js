@@ -212,3 +212,55 @@ function updateFinancials() {
   state.cashDrawer = totalRevenue;
   state.profitMargin = totalRevenue > 0 ? Number(((totalProfit / totalRevenue) * 100).toFixed(2)) : 0;
 }
+const targetInput = document.getElementById("targetInput");
+const setTargetBtn = document.getElementById("setTargetBtn");
+const saleQtyInput = document.getElementById("saleQtyInput");
+const recordSaleBtn = document.getElementById("recordSaleBtn");
+
+const targetDisplay = document.getElementById("targetDisplay");
+const salesTotalDisplay = document.getElementById("salesTotalDisplay");
+const cashDrawerDisplay = document.getElementById("cashDrawerDisplay");
+const profitMarginDisplay = document.getElementById("profitMarginDisplay");
+
+function renderAdminFinancials() {
+  if (targetDisplay) targetDisplay.textContent = state.target ?? 0;
+
+  const totalSales = Array.isArray(state.sales)
+    ? state.sales.reduce((sum, item) => sum + (Number(item.total) || 0), 0)
+    : 0;
+
+  if (salesTotalDisplay) salesTotalDisplay.textContent = totalSales;
+  if (cashDrawerDisplay) cashDrawerDisplay.textContent = state.cashDrawer ?? 0;
+
+  const marginValue = Number(state.profitMargin) || 0;
+  if (profitMarginDisplay) profitMarginDisplay.textContent = `${marginValue}%`;
+}
+
+if (setTargetBtn) {
+  setTargetBtn.addEventListener("click", () => {
+    const newTarget = Number(targetInput?.value) || 0;
+    state.target = newTarget;
+    if (typeof updateFinancials === "function") {
+      updateFinancials();
+    }
+    renderAdminFinancials();
+  });
+}
+
+if (recordSaleBtn) {
+  recordSaleBtn.addEventListener("click", () => {
+    const qty = Number(saleQtyInput?.value) || 0;
+    if (qty <= 0) return;
+
+    if (typeof recordSale === "function") {
+      recordSale(qty);
+    }
+    if (typeof updateFinancials === "function") {
+      updateFinancials();
+    }
+    renderAdminFinancials();
+    if (saleQtyInput) saleQtyInput.value = "";
+  });
+}
+
+renderAdminFinancials();
