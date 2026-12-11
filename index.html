@@ -1,11 +1,20 @@
-             اسم الكتاب   السعر قبل الخصم  ...  السعر بعد الخصم   الخصم 
-0   سلاح عربي ١ ابتدائي               180  ...           141.300   0.215
-1   سلاح عربي 2 ابتدائي               180  ...           141.300   0.215
-2   سلاح عربي 3 ابتدائي               190  ...           149.150   0.215
-3   سلاح عربي 4 ابتدائي               215  ...           168.775   0.215
-4   سلاح عربي 5 ابتدائي               215  ...           168.775   0.215
-5   سلاح عربي 6 ابتدائي               220  ...           172.700   0.215
-6  سلاح رياضه 1 ابتدائي               170  ...           133.450   0.215
-7  سلاح رياضه 2 ابتدائي               170  ...           133.450   0.215
-
-[8 rows x 5 columns]
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b2545"><title>سلاح التلميذ | سوبر ستور السويس</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">س</span><span><b>سلاح التلميذ</b><small>سوبر ستور – السويس</small></span></a><button class="btn gold" id="cartOpen">السلة <span id="cartCount">0</span></button></header>
+<section class="hero"><span class="eyebrow">كل كتبك المدرسية في مكان واحد</span><h1>تعليم أقوى لكل مرحلة</h1><p>اطلب كتبك بسهولة، وسنتواصل معك لتأكيد الطلب والتوصيل داخل محافظة السويس.</p><a class="btn gold" href="#catalog">تصفح الكتب</a></section>
+<main class="wrap">
+<section class="feature-row"><article><b>توصيل داخل السويس</b><small>تأكيد الطلب عبر واتساب</small></article><article><b>أسعار واضحة</b><small>السعر والخصم يظهران بعد اعتمادهما</small></article><article><b>تحديث مستمر</b><small>المتاح فقط يظهر للشراء</small></article></section>
+<section id="catalog"><div class="section-head"><div><span class="eyebrow dark">كتالوج المتجر</span><h2>الكتب المتاحة</h2></div><span id="booksCounter" class="muted"></span></div>
+<div class="filters"><input id="searchInput" type="search" placeholder="ابحث باسم الكتاب…"><select id="stageFilter"><option value="">كل المراحل</option><option>ابتدائي</option><option>إعدادي</option></select><select id="subjectFilter"><option value="">كل المواد</option><option>عربي</option><option>رياضيات</option><option>علوم</option><option>دراسات</option><option>إنجليزي</option></select></div>
+<div id="productsGrid" class="products-grid"><p class="muted">جارٍ تحميل الكتب…</p></div></section>
+</main>
+<footer><b>سلاح التلميذ – سوبر ستور السويس</b><p>يتم تأكيد الطلب والسعر والتوصيل معك عبر واتساب.</p></footer>
+<div id="backdrop" class="backdrop"></div><aside id="cartDrawer" class="drawer"><div class="drawer-head"><h3>سلة المشتريات</h3><button class="icon-btn" id="cartClose">×</button></div><div id="cartItems" class="cart-items"></div><div class="cart-foot"><b>الإجمالي: <span id="cartTotal">0 ج.م</span></b><label>الاسم<input id="buyerName" placeholder="اسم العميل"></label><label>رقم الهاتف<input id="buyerPhone" inputmode="tel" placeholder="01xxxxxxxxx"></label><label>العنوان<input id="buyerAddress" placeholder="المنطقة والعنوان"></label><button id="checkout" class="btn primary full">إرسال الطلب عبر واتساب</button><small class="muted">إرسال الطلب لا يعني تأكيد البيع؛ سيتم التواصل معك للتأكيد.</small></div></aside>
+<script src="app.js"></script>
+</body></html>
