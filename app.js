@@ -423,8 +423,8 @@ document.querySelector("#checkoutButton")?.addEventListener("click", () => {
 async function init() {
   const saved = loadSavedState();
   const [products, coupons] = await Promise.all([
-    fetchJsonSafe("products.json", []),
-    fetchJsonSafe("coupons.json", [])
+    fetchJsonSafe("data/products.json", []),
+    fetchJsonSafe("data/coupons.json", [])
   ]);
 
   if (saved && Array.isArray(saved.products) && saved.products.length > 0) {
